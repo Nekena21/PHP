@@ -1,0 +1,1512 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PHP · MAESTRO — Apprendre le PHP</title>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600;700&family=Plus+Jakarta+Sans:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #07050f;
+    --surface: #0d0b1a;
+    --card: #111022;
+    --border: #1e1a38;
+    --accent: #8b5cf6;
+    --accent2: #10b981;
+    --accent3: #f59e0b;
+    --blue: #60a5fa;
+    --green: #10b981;
+    --red: #f87171;
+    --yellow: #fbbf24;
+    --pink: #ec4899;
+    --text: #e2deff;
+    --muted: #6259a0;
+    --code-bg: #06040f;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 40% at 80% 10%, rgba(139,92,246,0.07) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 30% at 10% 80%, rgba(16,185,129,0.05) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── HEADER ── */
+  header {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(7,5,15,0.9);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    display: flex; align-items: center; justify-content: space-between;
+    height: 62px;
+  }
+  .logo {
+    font-family: 'Fira Code', monospace;
+    font-size: 1.3rem; font-weight: 700;
+    color: var(--accent);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .logo em { font-style: normal; color: var(--accent2); }
+  .logo span { font-size: .75rem; color: var(--muted); font-weight: 400; margin-left: 4px; }
+  .hud { display: flex; align-items: center; gap: 14px; }
+  .xp-pill {
+    background: rgba(139,92,246,0.12);
+    border: 1px solid rgba(139,92,246,0.3);
+    color: var(--accent); padding: 4px 14px; border-radius: 20px;
+    font-family: 'Fira Code', monospace; font-size: .78rem; font-weight: 700;
+  }
+  .lvl-badge {
+    background: linear-gradient(135deg, var(--accent), #7c3aed);
+    color: #fff; padding: 4px 12px; border-radius: 20px;
+    font-size: .75rem; font-weight: 800;
+  }
+  .prog-wrap { width: 140px; height: 6px; background: var(--border); border-radius: 10px; overflow: hidden; }
+  .prog-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2)); border-radius: 10px; transition: width .5s ease; }
+
+  /* ── LAYOUT ── */
+  .app { position: relative; z-index: 1; display: grid; grid-template-columns: 255px 1fr; min-height: calc(100vh - 62px); }
+
+  /* ── SIDEBAR ── */
+  aside {
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 1.25rem .875rem;
+    position: sticky; top: 62px;
+    height: calc(100vh - 62px);
+    overflow-y: auto;
+  }
+  .sb-label {
+    font-size: .62rem; font-weight: 800; letter-spacing: 2px;
+    text-transform: uppercase; color: var(--muted);
+    padding: 0 .5rem; margin-bottom: .6rem;
+  }
+  .sb-section { margin-bottom: 1.5rem; }
+  .nav-btn {
+    display: flex; align-items: center; gap: 9px;
+    padding: .5rem .75rem; border-radius: 9px;
+    cursor: pointer; font-size: .8rem; font-weight: 600;
+    color: var(--muted); border: none; background: none;
+    width: 100%; text-align: left; transition: all .18s;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+  }
+  .nav-btn:hover { background: var(--border); color: var(--text); }
+  .nav-btn.active { background: rgba(139,92,246,.12); color: var(--accent); border-left: 2px solid var(--accent); }
+  .nav-btn.done { color: var(--green); }
+  .nav-btn.done::after { content: '✓'; margin-left: auto; font-size: .7rem; }
+  .nav-icon { font-size: .95rem; width: 18px; text-align: center; flex-shrink: 0; }
+
+  /* ── MAIN ── */
+  main { padding: 2rem; max-width: 980px; }
+  .view { display: none; animation: fadeIn .25s ease; }
+  .view.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; } }
+
+  /* ── HERO ── */
+  .hero { text-align: center; padding: 2.5rem 0 2rem; }
+  .badge-pill {
+    display: inline-block;
+    background: rgba(139,92,246,.1); border: 1px solid rgba(139,92,246,.3);
+    color: var(--accent); padding: 4px 16px; border-radius: 20px;
+    font-size: .72rem; font-weight: 700; letter-spacing: 1.5px;
+    text-transform: uppercase; margin-bottom: 1.25rem;
+  }
+  h1.hero-h {
+    font-size: 3.2rem; font-weight: 800; line-height: 1.1; margin-bottom: .875rem;
+    background: linear-gradient(135deg, #e2deff 30%, var(--accent2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  }
+  .hero-p { color: var(--muted); font-size: .9rem; max-width: 460px; margin: 0 auto 2.5rem; line-height: 1.65; }
+
+  /* ── STATS ── */
+  .stats { display: grid; grid-template-columns: repeat(3,1fr); gap: 1rem; margin-bottom: 2.5rem; }
+  .stat-c { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 1.25rem; text-align: center; }
+  .stat-n { font-family: 'Fira Code', monospace; font-size: 2rem; font-weight: 800; color: var(--accent); }
+  .stat-l { font-size: .75rem; color: var(--muted); margin-top: 4px; }
+
+  /* ── MODULE CARDS ── */
+  .mod-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 1rem; }
+  .mod-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    padding: 1.4rem; cursor: pointer; transition: all .22s; position: relative; overflow: hidden;
+  }
+  .mod-card::after {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    opacity: 0; transition: opacity .22s;
+  }
+  .mod-card:hover { border-color: rgba(139,92,246,.35); transform: translateY(-2px); }
+  .mod-card:hover::after { opacity: 1; }
+  .mod-icon { font-size: 1.7rem; margin-bottom: .65rem; }
+  .mod-title { font-size: .88rem; font-weight: 700; margin-bottom: .35rem; }
+  .mod-desc { font-size: .76rem; color: var(--muted); line-height: 1.5; }
+  .mod-tag {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: .68rem; margin-top: .75rem; padding: 3px 9px; border-radius: 10px;
+    background: rgba(139,92,246,.1); color: var(--accent);
+  }
+
+  /* ── LESSON ── */
+  .lesson-hd { display: flex; align-items: center; gap: 1rem; margin-bottom: 2rem; }
+  .back-btn {
+    background: var(--card); border: 1px solid var(--border); color: var(--muted);
+    padding: 7px 14px; border-radius: 8px; cursor: pointer; font-size: .8rem;
+    font-family: 'Plus Jakarta Sans', sans-serif; transition: all .18s;
+  }
+  .back-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .lesson-t { font-size: 1.55rem; font-weight: 800; }
+  .lesson-sub { font-size: .82rem; color: var(--muted); margin-top: 2px; }
+
+  /* ── TABS ── */
+  .tab-bar {
+    display: flex; gap: 4px; background: var(--surface);
+    border: 1px solid var(--border); border-radius: 10px; padding: 4px; margin-bottom: 1.5rem;
+  }
+  .tab {
+    flex: 1; padding: .48rem; border-radius: 7px; border: none;
+    background: none; color: var(--muted); cursor: pointer;
+    font-family: 'Plus Jakarta Sans', sans-serif; font-size: .8rem; font-weight: 700; transition: all .18s;
+  }
+  .tab.active { background: rgba(139,92,246,.12); color: var(--accent); }
+  .tab-pane { display: none; }
+  .tab-pane.active { display: block; }
+
+  /* ── CONTENT BLOCKS ── */
+  .cb { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 1.4rem; margin-bottom: 1.1rem; }
+  .cb-lbl { font-size: .62rem; font-weight: 800; letter-spacing: 2px; text-transform: uppercase; color: var(--accent); margin-bottom: .65rem; }
+  .cb p { font-size: .87rem; color: #b8b0d8; line-height: 1.7; margin-bottom: .5rem; }
+  .cb ul { list-style: none; }
+  .cb ul li { font-size: .85rem; color: #b8b0d8; padding: 4px 0; display: flex; align-items: flex-start; gap: 8px; line-height: 1.5; }
+  .cb ul li::before { content: '▸'; color: var(--accent2); flex-shrink: 0; margin-top: 1px; }
+
+  /* ── CODE ── */
+  .code-wrap { background: var(--code-bg); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; margin: .875rem 0; }
+  .code-hd {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: .5rem 1rem; background: rgba(255,255,255,.025); border-bottom: 1px solid var(--border);
+    font-size: .7rem; color: var(--muted); font-family: 'Fira Code', monospace;
+  }
+  .dots { display: flex; gap: 5px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .dr { background: #ff5f56; } .dy { background: #ffbd2e; } .dg { background: #27c93f; }
+  pre { padding: 1.2rem; font-family: 'Fira Code', monospace; font-size: .8rem; line-height: 1.65; overflow-x: auto; color: #c4bef0; }
+  /* PHP syntax colors */
+  .kw  { color: #c084fc; font-weight: 700; }   /* <?php echo if else etc */
+  .fn  { color: #67e8f9; }                       /* functions */
+  .str { color: #86efac; }                       /* strings */
+  .num { color: #fbbf24; }                       /* numbers */
+  .cmt { color: #4a4474; font-style: italic; }   /* comments */
+  .var { color: #fbbf24; }                       /* $variables */
+  .cls { color: #67e8f9; }                       /* class names */
+  .arr { color: #f472b6; }                       /* array, [] */
+  .tag { color: #c084fc; }                       /* <?php ?> */
+
+  /* ── EXERCISES ── */
+  .ex-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 1.4rem; margin-bottom: 1.25rem; }
+  .ex-hd { display: flex; align-items: center; gap: 10px; margin-bottom: .875rem; }
+  .ex-num {
+    background: rgba(139,92,246,.1); border: 1px solid rgba(139,92,246,.3);
+    color: var(--accent); font-family: 'Fira Code', monospace; font-size: .72rem;
+    font-weight: 800; padding: 4px 10px; border-radius: 6px;
+  }
+  .ex-title { font-size: .95rem; font-weight: 700; }
+  .ex-desc { font-size: .84rem; color: #b8b0d8; line-height: 1.6; margin-bottom: 1.1rem; }
+  .qcm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; margin-bottom: .875rem; }
+  .qcm-btn {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 9px;
+    padding: .7rem 1rem; cursor: pointer; font-size: .8rem;
+    font-family: 'Fira Code', monospace; color: var(--text); transition: all .18s; text-align: left;
+  }
+  .qcm-btn:hover { border-color: rgba(139,92,246,.4); background: rgba(139,92,246,.05); }
+  .qcm-btn.correct { border-color: var(--green); background: rgba(16,185,129,.1); color: var(--green); }
+  .qcm-btn.wrong   { border-color: var(--red);   background: rgba(248,113,113,.1); color: #fca5a5; }
+
+  .fb { padding: .75rem 1rem; border-radius: 8px; font-size: .81rem; line-height: 1.5; display: none; margin-top: .7rem; }
+  .fb.show { display: flex; align-items: flex-start; gap: 8px; }
+  .fb.ok   { background: rgba(16,185,129,.1); border: 1px solid rgba(16,185,129,.3); color: #86efac; }
+  .fb.err  { background: rgba(248,113,113,.1); border: 1px solid rgba(248,113,113,.3); color: #fca5a5; }
+  .fb.hint { background: rgba(251,191,36,.1);  border: 1px solid rgba(251,191,36,.3);  color: #fde68a; }
+
+  /* ── FILL INPUT ── */
+  .fill-row { display: flex; gap: .75rem; align-items: center; flex-wrap: wrap; }
+  input.fill-in {
+    background: var(--code-bg); border: 1px solid var(--border); border-radius: 8px;
+    padding: 8px 14px; color: var(--text); font-family: 'Fira Code', monospace;
+    font-size: .8rem; outline: none; width: 220px; transition: border .18s;
+  }
+  input.fill-in:focus { border-color: rgba(139,92,246,.5); }
+
+  /* ── BUTTONS ── */
+  .btn { padding: .58rem 1.2rem; border-radius: 8px; border: none; cursor: pointer; font-family: 'Plus Jakarta Sans', sans-serif; font-size: .8rem; font-weight: 700; transition: all .18s; }
+  .btn-v { background: linear-gradient(135deg, var(--accent), #6d28d9); color: #fff; }
+  .btn-v:hover { opacity: .9; transform: translateY(-1px); }
+  .btn-o { background: transparent; border: 1px solid var(--border); color: var(--muted); }
+  .btn-o:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-g { background: linear-gradient(135deg, var(--green), #059669); color: #fff; }
+
+  /* ── GAME AREA ── */
+  .game-zone { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 2rem; text-align: center; }
+  .game-t { font-size: 1.35rem; font-weight: 800; margin-bottom: .4rem; }
+  .game-d { font-size: .83rem; color: var(--muted); margin-bottom: 2rem; line-height: 1.5; }
+  .big-num { font-family: 'Fira Code', monospace; font-size: 2.8rem; font-weight: 800; color: var(--accent); }
+  .big-lbl { font-size: .75rem; color: var(--muted); margin-bottom: 1.75rem; }
+
+  /* ── QUIZ TIMER ── */
+  .timer-box {
+    font-family: 'Fira Code', monospace; font-size: 1.4rem; font-weight: 800; color: var(--accent);
+    padding: .4rem 1.4rem; background: rgba(139,92,246,.07);
+    border: 1px solid rgba(139,92,246,.25); border-radius: 8px; display: inline-block;
+  }
+  .timer-box.hot { color: var(--red); border-color: rgba(248,113,113,.3); animation: pulse .45s infinite alternate; }
+  @keyframes pulse { to { transform: scale(1.06); } }
+
+  /* ── MEMORY ── */
+  .mem-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 8px; max-width: 500px; margin: 0 auto 1.5rem; }
+  .mem-c {
+    aspect-ratio: 1; background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    font-family: 'Fira Code', monospace; font-size: .72rem; text-align: center; padding: 7px;
+    transition: all .28s; color: transparent; user-select: none; line-height: 1.3;
+  }
+  .mem-c.flip  { background: rgba(139,92,246,.1); border-color: rgba(139,92,246,.4); color: var(--text); transform: scale(1.04); }
+  .mem-c.match { background: rgba(16,185,129,.1); border-color: var(--green); color: var(--green); cursor: default; }
+
+  /* ── DRAG DROP ── */
+  .drag-wrap { display: flex; gap: 2rem; justify-content: center; flex-wrap: wrap; margin: 1.5rem 0; }
+  .chip-pool {
+    display: flex; flex-wrap: wrap; gap: 7px; justify-content: center;
+    padding: 1rem; background: var(--surface); border: 1px dashed var(--border);
+    border-radius: 10px; min-height: 75px; min-width: 270px; align-content: flex-start;
+  }
+  .chip {
+    background: rgba(139,92,246,.1); border: 1px solid rgba(139,92,246,.3);
+    color: var(--accent); padding: 6px 13px; border-radius: 7px;
+    font-family: 'Fira Code', monospace; font-size: .76rem; cursor: grab;
+    transition: all .18s; user-select: none;
+  }
+  .chip:hover { background: rgba(139,92,246,.2); transform: translateY(-1px); }
+  .chip.dragging { opacity: .45; }
+  .drop-z {
+    background: var(--surface); border: 1px dashed var(--border); border-radius: 7px;
+    padding: 9px 14px; font-family: 'Fira Code', monospace; font-size: .78rem;
+    color: var(--muted); min-height: 38px; transition: all .18s;
+    display: inline-flex; align-items: center;
+  }
+  .drop-z.over   { border-color: var(--accent); background: rgba(139,92,246,.05); }
+  .drop-z.filled { border-color: var(--accent); color: var(--accent); background: rgba(139,92,246,.08); }
+  .drop-z.ok     { border-color: var(--green); color: var(--green); background: rgba(16,185,129,.08); }
+  .drop-z.bad    { border-color: var(--red);   color: #fca5a5;      background: rgba(248,113,113,.08); }
+
+  /* ── GUESS GAME ── */
+  .guess-input {
+    background: var(--code-bg); border: 2px solid var(--border); border-radius: 12px;
+    padding: 12px 20px; color: var(--text); font-family: 'Fira Code', monospace;
+    font-size: 1.4rem; font-weight: 700; outline: none; width: 160px; text-align: center;
+    transition: border .18s;
+  }
+  .guess-input:focus { border-color: var(--accent); }
+  .guess-hint { font-size: .85rem; margin-top: .75rem; min-height: 24px; }
+
+  /* ── PROGRESS ── */
+  .sk-row { display: flex; align-items: center; gap: .875rem; margin-bottom: .7rem; }
+  .sk-name { font-size: .8rem; width: 160px; color: #b8b0d8; flex-shrink: 0; }
+  .sk-bar { flex: 1; height: 7px; background: var(--border); border-radius: 10px; overflow: hidden; }
+  .sk-fill { height: 100%; border-radius: 10px; transition: width .9s ease; }
+  .sk-pct { font-size: .76rem; color: var(--muted); width: 38px; text-align: right; font-family: 'Fira Code', monospace; }
+  .lb-row { display: flex; align-items: center; padding: .7rem 1rem; border-radius: 9px; gap: 1rem; font-size: .83rem; }
+  .lb-row:nth-child(odd) { background: var(--surface); }
+  .lb-rank { font-family: 'Fira Code', monospace; font-weight: 800; width: 32px; color: var(--muted); }
+  .lb-name { flex: 1; }
+  .lb-xp { font-family: 'Fira Code', monospace; color: var(--yellow); font-weight: 700; }
+
+  /* ── NOTIF ── */
+  .notif {
+    position: fixed; bottom: 2rem; right: 2rem;
+    background: var(--card); border: 1px solid var(--green); border-radius: 14px;
+    padding: 1rem 1.5rem; display: flex; align-items: center; gap: 12px;
+    font-size: .83rem; transform: translateX(120%);
+    transition: transform .4s cubic-bezier(.175,.885,.32,1.275); z-index: 999; max-width: 300px;
+  }
+  .notif.show { transform: translateX(0); }
+  .notif-ic { font-size: 1.4rem; }
+  .notif-t { font-weight: 700; color: var(--green); font-size: .8rem; }
+  .notif-m { color: var(--muted); font-size: .75rem; margin-top: 2px; }
+
+  /* ── UTILS ── */
+  .flex { display: flex; } .gap1 { gap: .75rem; } .wrap { flex-wrap: wrap; } .center { justify-content: center; align-items: center; }
+  .mt1 { margin-top: 1rem; } .mt2 { margin-top: 1.75rem; } .ml-a { margin-left: auto; }
+  .prog-sec { margin-bottom: 2rem; }
+  .prog-sec h3 { font-size: .95rem; font-weight: 700; margin-bottom: 1rem; }
+
+  @media(max-width:768px) {
+    .app { grid-template-columns: 1fr; }
+    aside { position: static; height: auto; display: flex; flex-wrap: wrap; gap: 3px; }
+    .mod-grid, .qcm-grid { grid-template-columns: 1fr; }
+    .stats { grid-template-columns: repeat(3,1fr); }
+    h1.hero-h { font-size: 2rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NOTIFICATION -->
+<div class="notif" id="notif">
+  <div class="notif-ic" id="notifIc">🎉</div>
+  <div><div class="notif-t" id="notifT">Bonne réponse !</div><div class="notif-m" id="notifM">+30 XP</div></div>
+</div>
+
+<header>
+  <div class="logo"><?<em>php</em><span>· MAESTRO</span></div>
+  <div class="hud">
+    <span class="xp-pill" id="xpTxt">0 XP</span>
+    <div class="prog-wrap"><div class="prog-fill" id="progFill" style="width:0%"></div></div>
+    <span class="lvl-badge" id="lvlBadge">LVL 1</span>
+  </div>
+</header>
+
+<div class="app">
+  <!-- ═══ SIDEBAR ═══ -->
+  <aside>
+    <div class="sb-section">
+      <div class="sb-label">Navigation</div>
+      <button class="nav-btn active" onclick="goView('home')"     id="nb-home">    <span class="nav-icon">🏠</span>Accueil</button>
+      <button class="nav-btn"        onclick="goView('progress')" id="nb-progress"><span class="nav-icon">📊</span>Progression</button>
+      <button class="nav-btn"        onclick="goView('games')"    id="nb-games">   <span class="nav-icon">🎮</span>Jeux</button>
+    </div>
+    <div class="sb-section">
+      <div class="sb-label">Leçons PHP</div>
+      <button class="nav-btn" onclick="openLesson(0)"  id="nb-l0"> <span class="nav-icon">⚙️</span>Installation</button>
+      <button class="nav-btn" onclick="openLesson(1)"  id="nb-l1"> <span class="nav-icon">📦</span>Variables & Types</button>
+      <button class="nav-btn" onclick="openLesson(2)"  id="nb-l2"> <span class="nav-icon">📋</span>Tableaux</button>
+      <button class="nav-btn" onclick="openLesson(3)"  id="nb-l3"> <span class="nav-icon">🔀</span>Conditions</button>
+      <button class="nav-btn" onclick="openLesson(4)"  id="nb-l4"> <span class="nav-icon">🔁</span>Boucles</button>
+      <button class="nav-btn" onclick="openLesson(5)"  id="nb-l5"> <span class="nav-icon">🔧</span>Fonctions</button>
+      <button class="nav-btn" onclick="openLesson(6)"  id="nb-l6"> <span class="nav-icon">🌐</span>Formulaires Web</button>
+      <button class="nav-btn" onclick="openLesson(7)"  id="nb-l7"> <span class="nav-icon">🗄️</span>MySQL & PDO</button>
+      <button class="nav-btn" onclick="openLesson(8)"  id="nb-l8"> <span class="nav-icon">🏛️</span>POO</button>
+      <button class="nav-btn" onclick="openLesson(9)"  id="nb-l9"> <span class="nav-icon">🔐</span>Sessions & Auth</button>
+      <button class="nav-btn" onclick="openLesson(10)" id="nb-l10"><span class="nav-icon">🛡️</span>Sécurité</button>
+      <button class="nav-btn" onclick="openLesson(11)" id="nb-l11"><span class="nav-icon">🚀</span>Projet Final</button>
+    </div>
+  </aside>
+
+  <main>
+    <!-- ═══ HOME ═══ -->
+    <div class="view active" id="view-home">
+      <div class="hero">
+        <div class="badge-pill">✦ Plateforme Interactive PHP</div>
+        <h1 class="hero-h">Maîtrisez PHP<br>de zéro à expert</h1>
+        <p class="hero-p">12 modules complets, des exercices interactifs et des jeux pour devenir développeur PHP — de l'installation à la sécurité.</p>
+      </div>
+      <div class="stats">
+        <div class="stat-c"><div class="stat-n">12</div><div class="stat-l">Modules</div></div>
+        <div class="stat-c"><div class="stat-n" id="doneCount">0</div><div class="stat-l">Complétés</div></div>
+        <div class="stat-c"><div class="stat-n" id="totalXpTxt">0</div><div class="stat-l">XP Gagnés</div></div>
+      </div>
+      <div class="mod-grid">
+        <div class="mod-card" onclick="openLesson(0)"><div class="mod-icon">⚙️</div><div class="mod-title">Installation de l'environnement</div><div class="mod-desc">XAMPP, Laragon — configurer Apache + PHP + MySQL en local</div><span class="mod-tag">▸ Commencer</span></div>
+        <div class="mod-card" onclick="openLesson(1)"><div class="mod-icon">📦</div><div class="mod-title">Variables & Types</div><div class="mod-desc">$variable, int, float, string, bool, null — les bases du langage</div><span class="mod-tag">▸ Commencer</span></div>
+        <div class="mod-card" onclick="openLesson(2)"><div class="mod-icon">📋</div><div class="mod-title">Tableaux (Arrays)</div><div class="mod-desc">Tableaux indexés, associatifs, array_map, array_filter…</div><span class="mod-tag">▸ Commencer</span></div>
+        <div class="mod-card" onclick="openLesson(3)"><div class="mod-icon">🔀</div><div class="mod-title">Conditions</div><div class="mod-desc">if/elseif/else, switch, match, opérateur ternaire et ??</div><span class="mod-tag">▸ Commencer</span></div>
+        <div class="mod-card" onclick="openLesson(4)"><div class="mod-icon">🔁</div><div class="mod-title">Boucles</div><div class="mod-desc">for, while, do-while, foreach — parcourir des données</div><span class="mod-tag">▸ Commencer</span></div>
+        <div class="mod-card" onclick="openLesson(5)"><div class="mod-icon">🔧</div><div class="mod-title">Fonctions</div><div class="mod-desc">Typage, closures, fonctions arrow fn() =>, higher-order</div><span class="mod-tag">▸ Commencer</span></div>
+        <div class="mod-card" onclick="openLesson(6)"><div class="mod-icon">🌐</div><div class="mod-title">Formulaires Web</div><div class="mod-desc">$_GET, $_POST, $_FILES, validation et protection XSS/CSRF</div><span class="mod-tag">▸ Commencer</span></div>
+        <div class="mod-card" onclick="openLesson(7)"><div class="mod-icon">🗄️</div><div class="mod-title">MySQL & PDO</div><div class="mod-desc">Requêtes préparées, CRUD, transactions, architecture DAL</div><span class="mod-tag">▸ Commencer</span></div>
+        <div class="mod-card" onclick="openLesson(8)"><div class="mod-icon">🏛️</div><div class="mod-title">Programmation Orientée Objet</div><div class="mod-desc">Classes, héritage, interfaces, traits, readonly (PHP 8)</div><span class="mod-tag">▸ Commencer</span></div>
+        <div class="mod-card" onclick="openLesson(9)"><div class="mod-icon">🔐</div><div class="mod-title">Sessions & Authentification</div><div class="mod-desc">$_SESSION, password_hash, FormsAuth, rôles utilisateur</div><span class="mod-tag">▸ Commencer</span></div>
+        <div class="mod-card" onclick="openLesson(10)"><div class="mod-icon">🛡️</div><div class="mod-title">Sécurité PHP</div><div class="mod-desc">OWASP, injection SQL, XSS, CSRF, HTTPS, variables d'env</div><span class="mod-tag">▸ Commencer</span></div>
+        <div class="mod-card" onclick="openLesson(11)"><div class="mod-icon">🚀</div><div class="mod-title">Projet Final — App MVC</div><div class="mod-desc">Router, contrôleurs, modèles, PDO, sessions, sécurité intégrée</div><span class="mod-tag">▸ Commencer</span></div>
+      </div>
+    </div>
+
+    <!-- ═══ LESSON ═══ -->
+    <div class="view" id="view-lesson">
+      <div id="lessonBody"></div>
+    </div>
+
+    <!-- ═══ GAMES ═══ -->
+    <div class="view" id="view-games">
+      <h2 style="font-size:1.7rem;font-weight:800;margin-bottom:.4rem">🎮 Jeux PHP</h2>
+      <p style="color:var(--muted);font-size:.83rem;margin-bottom:1.5rem">Jouez pour ancrer vos connaissances PHP</p>
+      <div class="tab-bar">
+        <button class="tab active" onclick="switchGame('quiz',this)">⚡ Quiz Chrono</button>
+        <button class="tab"        onclick="switchGame('guess',this)">🔢 Devine le Nombre</button>
+        <button class="tab"        onclick="switchGame('memory',this)">🧩 Mémoire PHP</button>
+        <button class="tab"        onclick="switchGame('drag',this)">🔧 Assemblage Code</button>
+      </div>
+
+      <!-- QUIZ -->
+      <div class="tab-pane active" id="game-quiz">
+        <div class="game-zone">
+          <div id="quizWrap">
+            <div class="game-t">⚡ Quiz Chrono PHP</div>
+            <div class="game-d">15 questions, 15 sec par question. Testez vos connaissances PHP !</div>
+            <div class="big-num" id="quizScore">0</div><div class="big-lbl">Points</div>
+            <button class="btn btn-v" onclick="startQuiz()">Démarrer</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- GUESS -->
+      <div class="tab-pane" id="game-guess">
+        <div class="game-zone">
+          <div class="game-t">🔢 Devine le Nombre</div>
+          <div class="game-d">PHP génère un nombre entre 1 et 100 avec rand(). Trouvez-le en moins de coups !</div>
+          <div id="guessWrap">
+            <button class="btn btn-v" onclick="startGuess()">Jouer</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- MEMORY -->
+      <div class="tab-pane" id="game-memory">
+        <div class="game-zone">
+          <div class="game-t">🧩 Mémoire PHP</div>
+          <div class="game-d">Associez chaque fonction PHP avec sa description !</div>
+          <div class="mem-grid" id="memGrid"></div>
+          <div class="flex gap1 center mt1" style="margin-bottom:1rem">
+            <div><div class="big-num" id="memPairs"  style="font-size:1.8rem">0</div><div class="big-lbl">Paires</div></div>
+            <div><div class="big-num" id="memMoves"  style="font-size:1.8rem;color:var(--accent2)">0</div><div class="big-lbl">Coups</div></div>
+          </div>
+          <button class="btn btn-o" onclick="initMemory()">↺ Recommencer</button>
+        </div>
+      </div>
+
+      <!-- DRAG -->
+      <div class="tab-pane" id="game-drag">
+        <div class="game-zone">
+          <div class="game-t">🔧 Assemblez le Code PHP</div>
+          <div class="game-d">Glissez les bons mots-clés PHP dans les espaces vides !</div>
+          <div id="dragBody"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ PROGRESS ═══ -->
+    <div class="view" id="view-progress">
+      <h2 style="font-size:1.7rem;font-weight:800;margin-bottom:.4rem">📊 Votre Progression</h2>
+      <p style="color:var(--muted);font-size:.83rem;margin-bottom:2rem">Suivez votre maîtrise de PHP</p>
+      <div class="prog-sec">
+        <h3>🎯 Compétences PHP</h3>
+        <div id="skillBars"></div>
+      </div>
+      <div class="prog-sec">
+        <h3>🏆 Classement</h3>
+        <div id="leaderboard"></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+let xp = 0;
+
+// ══════════════════════════ LESSONS DATA ══════════════════════════
+const lessons = [
+  // 0 — Installation
+  {
+    title: "Installation de l'environnement",
+    icon: "⚙️",
+    num: 1,
+    theory: [
+      { lbl: "Qu'est-ce que PHP ?", txt: "PHP (Hypertext Preprocessor) est un langage de programmation côté serveur créé en 1994. Il s'exécute sur le serveur Apache ou Nginx et génère du HTML dynamique. C'est le langage de 80% des sites web (WordPress, Facebook, Wikipedia…)." },
+      { lbl: "Environnements locaux", list: [
+        "XAMPP — Apache + MySQL + PHP + phpMyAdmin (Windows, Mac, Linux)",
+        "Laragon — Solution moderne Windows, virtualhost automatique",
+        "WAMP (Windows) / MAMP (Mac) — Alternatives populaires",
+        "Docker — Conteneurisation pour les environnements pro"
+      ]},
+      { lbl: "Vérifier l'installation", txt: "Créez un fichier phpinfo.php dans votre dossier www/ (Laragon) ou htdocs/ (XAMPP) avec <?php phpinfo(); ?> puis ouvrez localhost/phpinfo.php dans votre navigateur." }
+    ],
+    code: `<span class="cmt"># Tester l'installation</span>
+<span class="cmt"># Fichier : htdocs/test.php</span>
+
+<span class="tag">&lt;?php</span>
+<span class="cmt">// Vérifier la version PHP</span>
+<span class="kw">echo</span> <span class="str">"PHP version : "</span> . PHP_VERSION . <span class="str">"\\n"</span>;
+
+<span class="cmt">// Premier script complet</span>
+<span class="var">$prenom</span> = <span class="str">"Marie"</span>;
+<span class="var">$age</span>    = <span class="num">28</span>;
+
+<span class="kw">echo</span> <span class="str">"Bonjour <span class="var">$prenom</span>, vous avez <span class="var">$age</span> ans."</span>;
+
+<span class="cmt">// phpinfo() — affiche TOUTE la configuration</span>
+<span class="fn">phpinfo</span>();
+<span class="tag">?&gt;</span>`,
+    exercises: [
+      { t: "QCM : PHP s'exécute où ?", type: "qcm", q: "PHP s'exécute :", opts: ["Dans le navigateur", "Côté serveur", "Sur le client", "Dans Node.js"], a: 1, xp: 30 },
+      { t: "Compléter", type: "fill", q: "La balise d'ouverture PHP est : ___", ph: "<?php", ans: "<?php", xp: 35 }
+    ]
+  },
+  // 1 — Variables & Types
+  {
+    title: "Variables & Types de données",
+    icon: "📦",
+    num: 2,
+    theory: [
+      { lbl: "Déclarer une variable", txt: "En PHP toute variable commence par $. Le type est dynamique (déterminé automatiquement). PHP 8 supporte les déclarations de type strictes." },
+      { lbl: "Types primitifs", list: [
+        "int — entiers : $n = 42;",
+        "float — décimaux : $pi = 3.14;",
+        "string — chaînes : $nom = \"Alice\";",
+        "bool — booléen : $actif = true;",
+        "null — valeur nulle : $val = null;"
+      ]},
+      { lbl: "Opérateurs essentiels", list: [
+        "== comparaison valeur / === comparaison stricte (type + valeur)",
+        ". concaténation de chaînes : \"Bonjour\" . $nom",
+        "?? null coalescing : $val = $a ?? 'défaut';",
+        "** puissance : 2 ** 8 = 256"
+      ]}
+    ],
+    code: `<span class="tag">&lt;?php</span>
+<span class="cmt">// Types de base</span>
+<span class="var">$entier</span>  = <span class="num">42</span>;
+<span class="var">$flottant</span> = <span class="num">3.14</span>;
+<span class="var">$chaine</span>  = <span class="str">"Bonjour PHP 8 !"</span>;
+<span class="var">$booleen</span> = <span class="kw">true</span>;
+<span class="var">$nul</span>     = <span class="kw">null</span>;
+
+<span class="cmt">// Interpolation dans les chaînes</span>
+<span class="var">$nom</span> = <span class="str">"Alice"</span>;
+<span class="kw">echo</span> <span class="str">"Bonjour <span class="var">$nom</span> !"</span>;          <span class="cmt">// Bonjour Alice !</span>
+<span class="kw">echo</span> <span class="str">"Bonjour {<span class="var">$nom</span>} !"</span>;        <span class="cmt">// Même résultat</span>
+<span class="kw">echo</span> <span class="str">"Bonjour "</span> . <span class="var">$nom</span> . <span class="str">" !"</span>;   <span class="cmt">// Concaténation</span>
+
+<span class="cmt">// Comparaison stricte vs laxiste</span>
+<span class="fn">var_dump</span>(<span class="num">0</span> == <span class="str">"a"</span>);   <span class="cmt">// true  — PIÈGE !</span>
+<span class="fn">var_dump</span>(<span class="num">0</span> === <span class="str">"a"</span>);  <span class="cmt">// false — CORRECT</span>
+
+<span class="cmt">// Null coalescing (PHP 7+)</span>
+<span class="var">$user</span> = <span class="var">$_GET</span>[<span class="str">'name'</span>] ?? <span class="str">'Anonyme'</span>;`,
+    exercises: [
+      { t: "QCM : Préfixe variable", type: "qcm", q: "Comment déclarer une variable en PHP ?", opts: ["var nom", "let nom", "$nom", "dim nom"], a: 2, xp: 25 },
+      { t: "QCM : Comparaison stricte", type: "qcm", q: "Quel opérateur compare TYPE ET valeur ?", opts: ["==", "===", "!=", "<>"], a: 1, xp: 35 },
+      { t: "Compléter", type: "fill", q: "Pour concaténer en PHP, on utilise : 'Bonjour' ___ $nom", ph: ".", ans: ".", xp: 30 }
+    ]
+  },
+  // 2 — Tableaux
+  {
+    title: "Tableaux (Arrays)",
+    icon: "📋",
+    num: 3,
+    theory: [
+      { lbl: "Tableau indexé", txt: "Liste numérotée de valeurs. Accès par index numérique depuis 0. $fruits = [\"pomme\", \"banane\", \"cerise\"];" },
+      { lbl: "Tableau associatif", txt: "Paires clé → valeur, comme un dictionnaire. $user = [\"nom\" => \"Alice\", \"age\" => 30];" },
+      { lbl: "Fonctions essentielles", list: [
+        "count() — nombre d'éléments",
+        "array_push() / $arr[] = — ajouter en fin",
+        "array_map() — transformer chaque élément",
+        "array_filter() — filtrer selon une condition",
+        "array_merge() — fusionner deux tableaux",
+        "implode() / explode() — chaîne ↔ tableau"
+      ]}
+    ],
+    code: `<span class="tag">&lt;?php</span>
+<span class="cmt">// Tableau indexé</span>
+<span class="var">$fruits</span> = [<span class="str">"pomme"</span>, <span class="str">"banane"</span>, <span class="str">"cerise"</span>];
+<span class="kw">echo</span> <span class="var">$fruits</span>[<span class="num">0</span>];  <span class="cmt">// "pomme"</span>
+<span class="var">$fruits</span>[] = <span class="str">"mangue"</span>;  <span class="cmt">// Ajouter</span>
+
+<span class="cmt">// Tableau associatif</span>
+<span class="var">$user</span> = [
+    <span class="str">"nom"</span>   => <span class="str">"Alice"</span>,
+    <span class="str">"age"</span>   => <span class="num">30</span>,
+    <span class="str">"email"</span> => <span class="str">"alice@php.fr"</span>,
+];
+<span class="kw">echo</span> <span class="var">$user</span>[<span class="str">"nom"</span>];  <span class="cmt">// "Alice"</span>
+
+<span class="cmt">// Fonctions puissantes</span>
+<span class="var">$notes</span>  = [<span class="num">15</span>, <span class="num">18</span>, <span class="num">12</span>, <span class="num">17</span>, <span class="num">9</span>];
+<span class="var">$moy</span>    = <span class="fn">array_sum</span>(<span class="var">$notes</span>) / <span class="fn">count</span>(<span class="var">$notes</span>);
+<span class="var">$bonnes</span> = <span class="fn">array_filter</span>(<span class="var">$notes</span>, <span class="kw">fn</span>(<span class="var">$n</span>) => <span class="var">$n</span> >= <span class="num">14</span>);
+<span class="var">$double</span> = <span class="fn">array_map</span>(<span class="kw">fn</span>(<span class="var">$n</span>) => <span class="var">$n</span> * <span class="num">2</span>, <span class="var">$notes</span>);`,
+    exercises: [
+      { t: "QCM : Accès associatif", type: "qcm", q: "Pour accéder à $user[\"nom\"], on utilise :", opts: ["$user->nom", "$user.nom", "$user[\"nom\"]", "$user{nom}"], a: 2, xp: 30 },
+      { t: "QCM : Ajouter en fin", type: "qcm", q: "Comment ajouter un élément à la fin d'un tableau ?", opts: ["$arr.add($v)", "$arr->push($v)", "$arr[] = $v", "array_add($arr,$v)"], a: 2, xp: 35 },
+      { t: "Compléter", type: "fill", q: "Pour compter les éléments d'un tableau : ___(array)", ph: "count", ans: "count", xp: 30 }
+    ]
+  },
+  // 3 — Conditions
+  {
+    title: "Conditions",
+    icon: "🔀",
+    num: 4,
+    theory: [
+      { lbl: "if / elseif / else", txt: "La structure conditionnelle de base. La condition est évaluée à true ou false. En PHP, 0, \"\", null, [] sont falsy." },
+      { lbl: "switch et match (PHP 8)", txt: "switch compare avec == (sans type), match compare avec === (strict) et peut retourner une valeur. match lance ErrorException si aucun cas ne correspond." },
+      { lbl: "Opérateurs logiques", list: [
+        "&& / and — ET logique (les deux conditions vraies)",
+        "|| / or — OU logique (au moins une vraie)",
+        "! — NON logique (inverse la condition)",
+        "?? — null coalescing : retourne la 2ème si la 1ère est null",
+        "?: — Elvis operator : retourne la 1ère si truthy"
+      ]}
+    ],
+    code: `<span class="tag">&lt;?php</span>
+<span class="var">$note</span> = <span class="num">14</span>;
+
+<span class="cmt">// if / elseif / else</span>
+<span class="kw">if</span> (<span class="var">$note</span> >= <span class="num">16</span>) {
+    <span class="kw">echo</span> <span class="str">"Très bien !"</span>;
+} <span class="kw">elseif</span> (<span class="var">$note</span> >= <span class="num">10</span>) {
+    <span class="kw">echo</span> <span class="str">"Passable"</span>;
+} <span class="kw">else</span> {
+    <span class="kw">echo</span> <span class="str">"Insuffisant"</span>;
+}
+
+<span class="cmt">// Opérateur ternaire</span>
+<span class="var">$statut</span> = <span class="var">$note</span> >= <span class="num">10</span> ? <span class="str">"Admis"</span> : <span class="str">"Refusé"</span>;
+
+<span class="cmt">// match (PHP 8) — strict + valeur de retour</span>
+<span class="var">$mention</span> = <span class="kw">match</span>(<span class="kw">true</span>) {
+    <span class="var">$note</span> >= <span class="num">18</span> => <span class="str">"Très bien"</span>,
+    <span class="var">$note</span> >= <span class="num">14</span> => <span class="str">"Bien"</span>,
+    <span class="var">$note</span> >= <span class="num">10</span> => <span class="str">"Passable"</span>,
+    <span class="kw">default</span>     => <span class="str">"Ajourné"</span>
+};
+
+<span class="cmt">// Null coalescing</span>
+<span class="var">$nom</span> = <span class="var">$_GET</span>[<span class="str">'nom'</span>] ?? <span class="str">'Invité'</span>;`,
+    exercises: [
+      { t: "QCM : elseif", type: "qcm", q: "Le mot-clé 'sinon si' en PHP est :", opts: ["else if", "elif", "elseif", "otherwise"], a: 2, xp: 25 },
+      { t: "QCM : match vs switch", type: "qcm", q: "match en PHP 8 utilise quelle comparaison ?", opts: ["== (laxiste)", "=== (stricte)", "=~ (regex)", "eq (alias)"], a: 1, xp: 40 },
+      { t: "Compléter", type: "fill", q: "Null coalescing : $val = $a ___ 'défaut';", ph: "??", ans: "??", xp: 35 }
+    ]
+  },
+  // 4 — Boucles
+  {
+    title: "Boucles",
+    icon: "🔁",
+    num: 5,
+    theory: [
+      { lbl: "for", txt: "Utilisée quand le nombre d'itérations est connu. for ($i = 0; $i < 10; $i++)" },
+      { lbl: "foreach", txt: "La boucle PHP la plus utilisée pour parcourir des tableaux. Supporte la forme foreach($arr as $val) ou foreach($arr as $clé => $val)." },
+      { lbl: "while / do-while", txt: "while teste avant chaque tour. do-while execute au moins une fois puis teste. Utile pour les menus interactifs et les boucles de lecture." }
+    ],
+    code: `<span class="tag">&lt;?php</span>
+<span class="cmt">// for — itération numérique</span>
+<span class="kw">for</span> (<span class="var">$i</span> = <span class="num">1</span>; <span class="var">$i</span> <= <span class="num">5</span>; <span class="var">$i</span>++) {
+    <span class="kw">echo</span> <span class="str">"Ligne <span class="var">$i</span>\\n"</span>;
+}
+
+<span class="cmt">// foreach — parcourir un tableau</span>
+<span class="var">$fruits</span> = [<span class="str">"pomme"</span>, <span class="str">"banane"</span>, <span class="str">"cerise"</span>];
+<span class="kw">foreach</span> (<span class="var">$fruits</span> <span class="kw">as</span> <span class="var">$fruit</span>) {
+    <span class="kw">echo</span> <span class="var">$fruit</span> . <span class="str">"\\n"</span>;
+}
+
+<span class="cmt">// foreach avec clé => valeur</span>
+<span class="var">$user</span> = [<span class="str">"nom"</span> => <span class="str">"Alice"</span>, <span class="str">"age"</span> => <span class="num">30</span>];
+<span class="kw">foreach</span> (<span class="var">$user</span> <span class="kw">as</span> <span class="var">$cle</span> => <span class="var">$valeur</span>) {
+    <span class="kw">echo</span> <span class="str">"<span class="var">$cle</span> : <span class="var">$valeur</span>\\n"</span>;
+}
+
+<span class="cmt">// while — condition avant</span>
+<span class="var">$n</span> = <span class="num">1</span>;
+<span class="kw">while</span> (<span class="var">$n</span> <= <span class="num">3</span>) {
+    <span class="kw">echo</span> <span class="var">$n</span>++;
+}`,
+    exercises: [
+      { t: "QCM : foreach", type: "qcm", q: "foreach est idéal pour :", opts: ["Compter de 0 à N", "Parcourir un tableau", "Boucle infinie", "Comparer des valeurs"], a: 1, xp: 30 },
+      { t: "QCM : do-while", type: "qcm", q: "do-while garantit :", opts: ["0 itération minimum", "1 itération minimum", "2 itérations minimum", "Boucle infinie"], a: 1, xp: 35 },
+      { t: "Compléter", type: "fill", q: "Syntaxe foreach : foreach ($fruits ___ $fruit)", ph: "as", ans: "as", xp: 30 }
+    ]
+  },
+  // 5 — Fonctions
+  {
+    title: "Fonctions",
+    icon: "🔧",
+    num: 6,
+    theory: [
+      { lbl: "Définition et typage", txt: "Une fonction PHP peut être typée (PHP 7.4+) : function nom(string $a, int $b): float {}. Le type de retour est déclaré après les parenthèses. void indique qu'elle ne retourne rien." },
+      { lbl: "Fonctions anonymes & arrow", list: [
+        "Closure : $fn = function($x) { return $x * 2; };",
+        "Arrow function (PHP 7.4) : $fn = fn($x) => $x * 2;",
+        "Les arrow functions capturent automatiquement les variables externes",
+        "Passage en paramètre : array_map($fn, $tableau)"
+      ]},
+      { lbl: "Fonctions utiles intégrées", list: [
+        "strlen() / strtoupper() / strtolower() / trim()",
+        "str_contains() / str_starts_with() / str_ends_with()",
+        "array_map() / array_filter() / array_reduce()",
+        "date() / time() / strtotime()"
+      ]}
+    ],
+    code: `<span class="tag">&lt;?php</span>
+<span class="cmt">// Fonction typée</span>
+<span class="kw">function</span> <span class="fn">calculerTTC</span>(<span class="kw">float</span> <span class="var">$prix</span>, <span class="kw">float</span> <span class="var">$tva</span> = <span class="num">20.0</span>): <span class="kw">float</span>
+{
+    <span class="kw">return</span> <span class="var">$prix</span> * (<span class="num">1</span> + <span class="var">$tva</span> / <span class="num">100</span>);
+}
+<span class="kw">echo</span> <span class="fn">calculerTTC</span>(<span class="num">99</span>);        <span class="cmt">// 118.8</span>
+<span class="kw">echo</span> <span class="fn">calculerTTC</span>(<span class="num">50</span>, <span class="num">5.5</span>);  <span class="cmt">// 52.75</span>
+
+<span class="cmt">// Fonction arrow (PHP 7.4+)</span>
+<span class="var">$doubler</span> = <span class="kw">fn</span>(<span class="kw">int</span> <span class="var">$n</span>) => <span class="var">$n</span> * <span class="num">2</span>;
+<span class="var">$doubles</span> = <span class="fn">array_map</span>(<span class="var">$doubler</span>, [<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>]);
+<span class="cmt">// [2, 4, 6]</span>
+
+<span class="cmt">// Capture automatique (arrow)</span>
+<span class="var">$taux</span>  = <span class="num">20</span>;
+<span class="var">$avecTVA</span> = <span class="kw">fn</span>(<span class="var">$p</span>) => <span class="var">$p</span> * (<span class="num">1</span> + <span class="var">$taux</span> / <span class="num">100</span>);`,
+    exercises: [
+      { t: "QCM : Arrow function", type: "qcm", q: "La syntaxe d'une arrow function PHP est :", opts: ["() -> expr", "fn() => expr", "arrow() => expr", "lambda() => expr"], a: 1, xp: 40 },
+      { t: "QCM : Type retour void", type: "qcm", q: "void dans une fonction indique :", opts: ["Retourne 0", "Ne retourne rien", "Retourne null", "Fonction vide"], a: 1, xp: 30 },
+      { t: "Compléter", type: "fill", q: "Longueur d'une chaîne : ___(\"bonjour\") = 7", ph: "strlen", ans: "strlen", xp: 30 }
+    ]
+  },
+  // 6 — Formulaires Web
+  {
+    title: "Formulaires Web & Superglobales",
+    icon: "🌐",
+    num: 7,
+    theory: [
+      { lbl: "Superglobales PHP", list: [
+        "$_GET — données envoyées dans l'URL (?nom=Alice)",
+        "$_POST — données du formulaire (method=\"post\")",
+        "$_FILES — fichiers uploadés",
+        "$_SERVER — infos du serveur (REQUEST_METHOD, HTTP_HOST…)",
+        "$_SESSION — données de session (persiste entre pages)"
+      ]},
+      { lbl: "Validation des données", txt: "Toujours valider et filtrer les données utilisateur ! Utilisez filter_input() et htmlspecialchars(). Ne jamais faire confiance aux données $_POST/$_GET." },
+      { lbl: "Protection XSS", txt: "htmlspecialchars($val, ENT_QUOTES, 'UTF-8') convertit < > & \" ' en entités HTML et protège contre les attaques Cross-Site Scripting." }
+    ],
+    code: `<span class="tag">&lt;?php</span>
+<span class="cmt">// Traiter un formulaire POST</span>
+<span class="kw">if</span> (<span class="var">$_SERVER</span>[<span class="str">'REQUEST_METHOD'</span>] === <span class="str">'POST'</span>) {
+
+    <span class="cmt">// Récupérer et sécuriser</span>
+    <span class="var">$nom</span>   = <span class="fn">trim</span>(<span class="var">$_POST</span>[<span class="str">'nom'</span>] ?? <span class="str">''</span>);
+    <span class="var">$email</span> = <span class="fn">filter_input</span>(INPUT_POST, <span class="str">'email'</span>, FILTER_VALIDATE_EMAIL);
+
+    <span class="cmt">// Validation</span>
+    <span class="var">$erreurs</span> = [];
+    <span class="kw">if</span> (<span class="fn">strlen</span>(<span class="var">$nom</span>) < <span class="num">2</span>) {
+        <span class="var">$erreurs</span>[] = <span class="str">"Nom trop court"</span>;
+    }
+    <span class="kw">if</span> (!<span class="var">$email</span>) {
+        <span class="var">$erreurs</span>[] = <span class="str">"Email invalide"</span>;
+    }
+
+    <span class="cmt">// Affichage sécurisé (anti-XSS)</span>
+    <span class="kw">echo</span> <span class="fn">htmlspecialchars</span>(<span class="var">$nom</span>, ENT_QUOTES, <span class="str">'UTF-8'</span>);
+}`,
+    exercises: [
+      { t: "QCM : $_POST", type: "qcm", q: "$_POST contient :", opts: ["Les données URL", "Les données d'un formulaire POST", "Les cookies", "Les fichiers uploadés"], a: 1, xp: 30 },
+      { t: "QCM : Protection XSS", type: "qcm", q: "Quelle fonction protège contre les attaques XSS ?", opts: ["strip_tags()", "addslashes()", "htmlspecialchars()", "sanitize()"], a: 2, xp: 40 },
+      { t: "Compléter", type: "fill", q: "Méthode HTTP du formulaire : $_SERVER['___']", ph: "REQUEST_METHOD", ans: "REQUEST_METHOD", xp: 35 }
+    ]
+  },
+  // 7 — MySQL & PDO
+  {
+    title: "MySQL & PDO",
+    icon: "🗄️",
+    num: 8,
+    theory: [
+      { lbl: "PDO — PHP Data Objects", txt: "PDO est l'interface standard pour accéder aux bases de données. Elle supporte MySQL, SQLite, PostgreSQL… avec la même API. Obligatoire en PHP moderne." },
+      { lbl: "Requêtes préparées", txt: "Toujours utiliser des requêtes préparées avec des paramètres (? ou :nom) pour éviter les injections SQL. JAMAIS concaténer des données utilisateur dans une requête SQL." },
+      { lbl: "Pattern CRUD", list: [
+        "CREATE — INSERT INTO table (col) VALUES (?)",
+        "READ — SELECT * FROM table WHERE id = ?",
+        "UPDATE — UPDATE table SET col = ? WHERE id = ?",
+        "DELETE — DELETE FROM table WHERE id = ?"
+      ]}
+    ],
+    code: `<span class="tag">&lt;?php</span>
+<span class="cmt">// Connexion PDO</span>
+<span class="var">$dsn</span> = <span class="str">"mysql:host=localhost;dbname=mabase;charset=utf8mb4"</span>;
+<span class="var">$pdo</span> = <span class="kw">new</span> <span class="cls">PDO</span>(<span class="var">$dsn</span>, <span class="str">'root'</span>, <span class="str">''</span>, [
+    PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+    PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+]);
+
+<span class="cmt">// SELECT — requête préparée</span>
+<span class="var">$stmt</span> = <span class="var">$pdo</span>-><span class="fn">prepare</span>(<span class="str">"SELECT * FROM users WHERE id = ?"</span>);
+<span class="var">$stmt</span>-><span class="fn">execute</span>([<span class="var">$id</span>]);
+<span class="var">$user</span> = <span class="var">$stmt</span>-><span class="fn">fetch</span>();
+
+<span class="cmt">// INSERT sécurisé</span>
+<span class="var">$stmt</span> = <span class="var">$pdo</span>-><span class="fn">prepare</span>(
+    <span class="str">"INSERT INTO users (nom, email) VALUES (:nom, :email)"</span>
+);
+<span class="var">$stmt</span>-><span class="fn">execute</span>([<span class="str">':nom'</span> => <span class="var">$nom</span>, <span class="str">':email'</span> => <span class="var">$email</span>]);
+<span class="var">$newId</span> = <span class="var">$pdo</span>-><span class="fn">lastInsertId</span>();`,
+    exercises: [
+      { t: "QCM : PDO vs MySQLi", type: "qcm", q: "PDO par rapport à MySQLi est :", opts: ["Plus lent", "Spécifique à MySQL", "Multi-bases de données", "Déprécié"], a: 2, xp: 35 },
+      { t: "QCM : Injection SQL", type: "qcm", q: "Pour éviter les injections SQL, on utilise :", opts: ["addslashes()", "Des requêtes préparées", "htmlspecialchars()", "str_replace()"], a: 1, xp: 40 },
+      { t: "Compléter", type: "fill", q: "Méthode PDO pour exécuter : $stmt->___([$val])", ph: "execute", ans: "execute", xp: 30 }
+    ]
+  },
+  // 8 — POO
+  {
+    title: "Programmation Orientée Objet",
+    icon: "🏛️",
+    num: 9,
+    theory: [
+      { lbl: "Concepts fondamentaux PHP 8", list: [
+        "class — déclaration d'une classe",
+        "new — instanciation d'un objet",
+        "public / private / protected — visibilité",
+        "readonly — propriété assignable une seule fois (PHP 8.1)",
+        "Constructor Promotion — PHP 8 : déclarer+assigner dans __construct"
+      ]},
+      { lbl: "Héritage et interfaces", list: [
+        "extends — hériter d'une classe parente",
+        "implements — implémenter une interface",
+        "abstract — classe/méthode abstraite",
+        "interface — contrat sans implémentation",
+        "trait — réutiliser du code horizontal"
+      ]},
+      { lbl: "PHP 8 Nouveautés", txt: "Constructor Property Promotion réduit le boilerplate : public function __construct(public string $nom, private int $age) {} déclare ET assigne les propriétés en une seule ligne." }
+    ],
+    code: `<span class="tag">&lt;?php</span>
+<span class="cmt">// Constructor Property Promotion (PHP 8)</span>
+<span class="kw">class</span> <span class="cls">Produit</span> {
+    <span class="kw">public function</span> <span class="fn">__construct</span>(
+        <span class="kw">public readonly int</span>    <span class="var">$id</span>,
+        <span class="kw">public string</span>          <span class="var">$nom</span>,
+        <span class="kw">public float</span>           <span class="var">$prix</span>,
+        <span class="kw">private int</span>            <span class="var">$stock</span> = <span class="num">0</span>
+    ) {}
+
+    <span class="kw">public function</span> <span class="fn">appliquerReduction</span>(<span class="kw">float</span> <span class="var">$pct</span>): <span class="kw">void</span>
+    {
+        <span class="var">$this</span>-><span class="var">prix</span> *= (<span class="num">1</span> - <span class="var">$pct</span> / <span class="num">100</span>);
+    }
+
+    <span class="kw">public function</span> <span class="fn">__toString</span>(): <span class="kw">string</span>
+    {
+        <span class="kw">return</span> <span class="str">"{<span class="var">$this->nom</span>} — {<span class="var">$this->prix</span>}€"</span>;
+    }
+}
+
+<span class="var">$p</span> = <span class="kw">new</span> <span class="cls">Produit</span>(<span class="num">1</span>, <span class="str">"PHP Guide"</span>, <span class="num">29.99</span>, <span class="num">50</span>);
+<span class="var">$p</span>-><span class="fn">appliquerReduction</span>(<span class="num">20</span>);
+<span class="kw">echo</span> <span class="var">$p</span>;  <span class="cmt">// PHP Guide — 23.99€</span>`,
+    exercises: [
+      { t: "QCM : $this", type: "qcm", q: "$this dans une classe PHP fait référence à :", opts: ["La classe elle-même", "L'objet courant (instance)", "La classe parente", "Un objet statique"], a: 1, xp: 30 },
+      { t: "QCM : __construct", type: "qcm", q: "Le constructeur PHP se nomme :", opts: ["constructor()", "__construct()", "__init__()", "new()"], a: 1, xp: 35 },
+      { t: "Compléter", type: "fill", q: "Instancier une classe Produit : $p = ___ Produit()", ph: "new", ans: "new", xp: 25 }
+    ]
+  },
+  // 9 — Sessions & Auth
+  {
+    title: "Sessions & Authentification",
+    icon: "🔐",
+    num: 10,
+    theory: [
+      { lbl: "Sessions PHP", txt: "session_start() démarre une session. $_SESSION stocke des données persistantes côté serveur entre les requêtes d'un utilisateur. L'ID de session est transmis par cookie PHPSESSID." },
+      { lbl: "Sécurité des sessions", list: [
+        "session_regenerate_id(true) après connexion — prévient la fixation de session",
+        "session_destroy() à la déconnexion",
+        "Timeout de session — vérifier $_SESSION['last_activity']",
+        "Cookie httpOnly + Secure en production"
+      ]},
+      { lbl: "Hashage des mots de passe", txt: "password_hash($pwd, PASSWORD_BCRYPT) crée un hash sécurisé. password_verify($pwd, $hash) le vérifie. JAMAIS MD5 ou SHA1 pour les mots de passe !" }
+    ],
+    code: `<span class="tag">&lt;?php</span>
+<span class="fn">session_start</span>();
+
+<span class="kw">function</span> <span class="fn">connecter</span>(<span class="kw">string</span> <span class="var">$email</span>, <span class="kw">string</span> <span class="var">$pwd</span>): <span class="kw">bool</span>
+{
+    <span class="cmt">// Vérifier en base (PDO)</span>
+    <span class="var">$user</span> = <span class="fn">UserRepository</span>::<span class="fn">findByEmail</span>(<span class="var">$email</span>);
+
+    <span class="kw">if</span> (<span class="var">$user</span> && <span class="fn">password_verify</span>(<span class="var">$pwd</span>, <span class="var">$user</span>[<span class="str">'password'</span>])) {
+        <span class="cmt">// Régénérer l'ID de session</span>
+        <span class="fn">session_regenerate_id</span>(<span class="kw">true</span>);
+
+        <span class="var">$_SESSION</span>[<span class="str">'user_id'</span>]   = <span class="var">$user</span>[<span class="str">'id'</span>];
+        <span class="var">$_SESSION</span>[<span class="str">'user_role'</span>] = <span class="var">$user</span>[<span class="str">'role'</span>];
+        <span class="var">$_SESSION</span>[<span class="str">'connecte'</span>]  = <span class="kw">true</span>;
+        <span class="kw">return</span> <span class="kw">true</span>;
+    }
+    <span class="kw">return</span> <span class="kw">false</span>;
+}
+
+<span class="cmt">// Créer un utilisateur — hashage bcrypt</span>
+<span class="var">$hash</span> = <span class="fn">password_hash</span>(<span class="var">$password</span>, PASSWORD_BCRYPT, [<span class="str">'cost'</span> => <span class="num">12</span>]);`,
+    exercises: [
+      { t: "QCM : session_start()", type: "qcm", q: "session_start() doit être appelé :", opts: ["À la fin du script", "Avant tout output HTML", "Une seule fois par app", "Après les headers"], a: 1, xp: 35 },
+      { t: "QCM : Hashage sécurisé", type: "qcm", q: "Pour hasher un mot de passe en PHP :", opts: ["md5($pwd)", "sha1($pwd)", "password_hash($pwd, PASSWORD_BCRYPT)", "encrypt($pwd)"], a: 2, xp: 45 },
+      { t: "Compléter", type: "fill", q: "Vérifier un mot de passe hashé : password____($pwd, $hash)", ph: "verify", ans: "verify", xp: 35 }
+    ]
+  },
+  // 10 — Sécurité
+  {
+    title: "Sécurité PHP — OWASP",
+    icon: "🛡️",
+    num: 11,
+    theory: [
+      { lbl: "OWASP Top 10 PHP", list: [
+        "A01 — Injection SQL → Requêtes préparées PDO",
+        "A02 — Authentification cassée → password_hash bcrypt",
+        "A03 — XSS → htmlspecialchars() sur tout output",
+        "A05 — CSRF → Token aléatoire dans les formulaires",
+        "A09 — Logs insuffisants → error_log() en production"
+      ]},
+      { lbl: "Configuration sécurisée", list: [
+        "display_errors = Off en production",
+        "Variables sensibles dans .env (jamais dans le code)",
+        "HTTPS obligatoire — cookie Secure + HttpOnly",
+        "Désactiver allow_url_fopen si non nécessaire"
+      ]},
+      { lbl: "Protection CSRF", txt: "Générez un token aléatoire avec bin2hex(random_bytes(32)) à chaque formulaire. Stockez-le en session. Vérifiez-le avant de traiter le formulaire avec hash_equals()." }
+    ],
+    code: `<span class="tag">&lt;?php</span>
+<span class="cmt">// 1. Protection XSS</span>
+<span class="kw">echo</span> <span class="fn">htmlspecialchars</span>(<span class="var">$userInput</span>, ENT_QUOTES, <span class="str">'UTF-8'</span>);
+
+<span class="cmt">// 2. Injection SQL — requête préparée</span>
+<span class="var">$stmt</span> = <span class="var">$pdo</span>-><span class="fn">prepare</span>(<span class="str">"SELECT * FROM u WHERE id = ?"</span>);
+<span class="var">$stmt</span>-><span class="fn">execute</span>([<span class="var">$id</span>]);  <span class="cmt">// JAMAIS: "... WHERE id = $id"</span>
+
+<span class="cmt">// 3. Token CSRF</span>
+<span class="kw">function</span> <span class="fn">csrfToken</span>(): <span class="kw">string</span> {
+    <span class="kw">if</span> (<span class="fn">empty</span>(<span class="var">$_SESSION</span>[<span class="str">'csrf'</span>])) {
+        <span class="var">$_SESSION</span>[<span class="str">'csrf'</span>] = <span class="fn">bin2hex</span>(<span class="fn">random_bytes</span>(<span class="num">32</span>));
+    }
+    <span class="kw">return</span> <span class="var">$_SESSION</span>[<span class="str">'csrf'</span>];
+}
+<span class="kw">function</span> <span class="fn">verifCsrf</span>(): <span class="kw">void</span> {
+    <span class="kw">if</span> (!<span class="fn">hash_equals</span>(<span class="var">$_SESSION</span>[<span class="str">'csrf'</span>]??<span class="str">''</span>, <span class="var">$_POST</span>[<span class="str">'_token'</span>]??<span class="str">''</span>))
+        <span class="fn">die</span>(<span class="str">'CSRF invalide'</span>);
+}`,
+    exercises: [
+      { t: "QCM : XSS", type: "qcm", q: "La protection contre XSS principale en PHP est :", opts: ["addslashes()", "htmlspecialchars()", "strip_tags()", "filter_var()"], a: 1, xp: 40 },
+      { t: "QCM : CSRF", type: "qcm", q: "Un token CSRF protège contre :", opts: ["Les injections SQL", "Les requêtes forgées inter-sites", "Les attaques XSS", "Les brute force"], a: 1, xp: 45 },
+      { t: "Compléter", type: "fill", q: "Variables sensibles à mettre dans un fichier : .___", ph: "env", ans: "env", xp: 30 }
+    ]
+  },
+  // 11 — Projet Final
+  {
+    title: "Projet Final — Application MVC",
+    icon: "🚀",
+    num: 12,
+    theory: [
+      { lbl: "Architecture MVC PHP", txt: "Model-View-Controller sépare les responsabilités : le Model gère les données (PDO), la View génère le HTML, le Controller coordonne. Un Router dirige les URLs vers les bons contrôleurs." },
+      { lbl: "Fonctionnalités à implémenter", list: [
+        "Router — index.php + .htaccess RewriteRule → Front Controller",
+        "Contrôleurs — UserController, CourseController, AdminController",
+        "Modèles — classes avec méthodes PDO (findAll, findById, create…)",
+        "Vues — templates PHP avec layout hérité",
+        "Auth Middleware — vérifier $_SESSION avant chaque action admin",
+        "Sécurité — CSRF, XSS, requêtes préparées, .env"
+      ]},
+      { lbl: "Structure de fichiers", list: [
+        "public/ — index.php (point d'entrée), .htaccess",
+        "app/Controllers/ — UserController.php, etc.",
+        "app/Models/ — User.php, Course.php",
+        "app/Views/ — layouts/main.php, users/index.php",
+        "config/ — database.php, .env"
+      ]}
+    ],
+    code: `<span class="tag">&lt;?php</span>
+<span class="cmt">// Router simple — index.php</span>
+<span class="var">$uri</span>    = <span class="fn">parse_url</span>(<span class="var">$_SERVER</span>[<span class="str">'REQUEST_URI'</span>], PHP_URL_PATH);
+<span class="var">$method</span> = <span class="var">$_SERVER</span>[<span class="str">'REQUEST_METHOD'</span>];
+
+<span class="kw">match</span>(<span class="kw">true</span>) {
+    <span class="var">$uri</span> === <span class="str">'/'</span>           => (<span class="kw">new</span> <span class="cls">HomeController</span>)-><span class="fn">index</span>(),
+    <span class="var">$uri</span> === <span class="str">'/users'</span>      => (<span class="kw">new</span> <span class="cls">UserController</span>)-><span class="fn">index</span>(),
+    <span class="fn">str_starts_with</span>(<span class="var">$uri</span>, <span class="str">'/users/'</span>)
+                           => (<span class="kw">new</span> <span class="cls">UserController</span>)-><span class="fn">show</span>(<span class="var">$uri</span>),
+    <span class="kw">default</span>               => <span class="fn">http_response_code</span>(<span class="num">404</span>)
+};
+
+<span class="cmt">// Modèle User</span>
+<span class="kw">class</span> <span class="cls">User</span> {
+    <span class="kw">public static function</span> <span class="fn">findAll</span>(): <span class="arr">array</span> {
+        <span class="var">$pdo</span>  = <span class="cls">Database</span>::<span class="fn">getInstance</span>();
+        <span class="kw">return</span> <span class="var">$pdo</span>-><span class="fn">query</span>(<span class="str">"SELECT * FROM users"</span>)-><span class="fn">fetchAll</span>();
+    }
+}`,
+    exercises: [
+      { t: "QCM : MVC", type: "qcm", q: "Dans MVC, le Contrôleur est responsable de :", opts: ["Afficher le HTML", "Accéder à la base", "Coordonner Model et Vue", "Gérer les CSS"], a: 2, xp: 40 },
+      { t: "QCM : Front Controller", type: "qcm", q: "Un Front Controller PHP est :", opts: ["Le fichier CSS principal", "index.php — point d'entrée unique", "Le controlleur admin", "La page d'accueil"], a: 1, xp: 40 }
+    ]
+  }
+];
+
+// ══════════════════════════ QUIZ DATA ══════════════════════════
+const quiz = [
+  { q: "Comment déclarer une variable en PHP ?",                    o: ["var $nom", "$nom", "let nom", "dim nom"],                       a: 1 },
+  { q: "Quelle balise ouvre un bloc PHP ?",                         o: ["<php>", "[php]", "<?php", "<%php"],                            a: 2 },
+  { q: "Comment afficher du texte en PHP ?",                        o: ["console.log()", "print()", "echo", "write()"],                  a: 2 },
+  { q: "Quel opérateur concatène des chaînes en PHP ?",             o: ["+", "&", ".", "~"],                                            a: 2 },
+  { q: "Quel opérateur compare TYPE et valeur ?",                   o: ["==", "!=", "===", "<>"],                                       a: 2 },
+  { q: "Comment ajouter un élément en fin de tableau ?",            o: ["$arr.push()", "$arr->add()", "$arr[] = $v", "add($arr,$v)"],    a: 2 },
+  { q: "La superglobale des données POST est :",                     o: ["$_FORM", "$_POST", "$_INPUT", "$_DATA"],                       a: 1 },
+  { q: "Pour éviter les injections SQL, on utilise :",              o: ["addslashes()", "Des requêtes préparées PDO", "htmlspecialchars()", "mysql_escape()"], a: 1 },
+  { q: "Quelle fonction hashe un mot de passe de façon sécurisée ?", o: ["md5()", "sha256()", "password_hash()", "crypt()"],            a: 2 },
+  { q: "session_start() doit être appelé :",                         o: ["À la fin du fichier", "Avant tout output", "Une seule fois dans app", "Après setcookie()"], a: 1 },
+  { q: "La boucle PHP pour parcourir un tableau est :",             o: ["for-in", "foreach", "for-of", "loop"],                         a: 1 },
+  { q: "fn($x) => $x*2 est une :",                                  o: ["Closure classique", "Fonction nommée", "Arrow function", "Lambda PHP"],     a: 2 },
+  { q: "htmlspecialchars() protège contre :",                       o: ["Injection SQL", "CSRF", "XSS", "Brute force"],                  a: 2 },
+  { q: "Dans MVC, le Model est responsable de :",                   o: ["L'affichage HTML", "L'accès aux données", "Le routing", "Les CSS"], a: 1 },
+  { q: "count($arr) retourne :",                                    o: ["La somme", "Le nombre d'éléments", "La taille en octets", "L'index max"], a: 1 },
+];
+
+// ══════════════════════════ MEMORY PAIRS ══════════════════════════
+const memPairs = [
+  ["echo",       "Afficher du texte"],
+  ["$_POST",     "Données formulaire"],
+  ["foreach",    "Parcourir tableau"],
+  ["PDO",        "Accès base données"],
+  ["password_hash", "Sécuriser mot de passe"],
+  ["htmlspecialchars", "Protection XSS"],
+];
+
+// ══════════════════════════ DRAG CHALLENGES ══════════════════════════
+const drags = [
+  {
+    title: "Compléter : Afficher une variable PHP",
+    tpl: [`<span class="tag">&lt;?php</span>\n`, `___0___`, ` `, `___1___`, `<span class="var">$nom</span>;`],
+    blanks: [{ id: 0, ans: "echo" }, { id: 1, ans: '"Bonjour "' }],
+    chips: ["echo", '"Bonjour "', "print", "$_POST", "var_dump", "return"]
+  },
+  {
+    title: "Compléter : Requête PDO préparée",
+    tpl: [`<span class="var">$stmt</span> = <span class="var">$pdo</span>->`, `___0___`, `(<span class="str">"SELECT * FROM users WHERE id = ?"</span>);\n<span class="var">$stmt</span>->`, `___1___`, `([<span class="var">$id</span>]);`],
+    blanks: [{ id: 0, ans: "prepare" }, { id: 1, ans: "execute" }],
+    chips: ["prepare", "execute", "query", "fetch", "run", "bind"]
+  },
+  {
+    title: "Compléter : foreach avec clé => valeur",
+    tpl: [`<span class="kw">foreach</span> (<span class="var">$user</span> `, `___0___`, ` <span class="var">$cle</span> `, `___1___`, ` <span class="var">$val</span>) { ... }`],
+    blanks: [{ id: 0, ans: "as" }, { id: 1, ans: "=>" }],
+    chips: ["as", "=>", "in", "->", ":", "="]
+  },
+  {
+    title: "Compléter : Hashage sécurisé",
+    tpl: [`<span class="var">$hash</span> = `, `___0___`, `(<span class="var">$password</span>, `, `___1___`, `);`],
+    blanks: [{ id: 0, ans: "password_hash" }, { id: 1, ans: "PASSWORD_BCRYPT" }],
+    chips: ["password_hash", "PASSWORD_BCRYPT", "md5", "sha1", "PASSWORD_MD5", "encrypt"]
+  }
+];
+
+// ══════════════════════════ NAVIGATION ══════════════════════════
+function goView(v) {
+  document.querySelectorAll('.view').forEach(x => x.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(x => x.classList.remove('active'));
+  document.getElementById('view-' + v).classList.add('active');
+  const m = { home: 'nb-home', progress: 'nb-progress', games: 'nb-games' };
+  if (m[v]) document.getElementById(m[v]).classList.add('active');
+  if (v === 'progress') renderProgress();
+  if (v === 'games') { initMemory(); initDrag(); }
+}
+
+function openLesson(i) {
+  document.querySelectorAll('.view').forEach(x => x.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(x => x.classList.remove('active'));
+  document.getElementById('view-lesson').classList.add('active');
+  const btn = document.getElementById('nb-l' + i);
+  if (btn) btn.classList.add('active');
+  buildLesson(i);
+}
+
+// ══════════════════════════ LESSON BUILDER ══════════════════════════
+function buildLesson(i) {
+  const L = lessons[i];
+  let h = `
+    <div class="lesson-hd">
+      <button class="back-btn" onclick="goView('home')">← Accueil</button>
+      <div>
+        <div class="lesson-t">${L.icon} ${L.title}</div>
+        <div class="lesson-sub">Module ${L.num} / ${lessons.length}</div>
+      </div>
+    </div>
+    <div class="tab-bar">
+      <button class="tab active" onclick="switchTab(this,'lt-theory-${i}')">📖 Théorie</button>
+      <button class="tab"        onclick="switchTab(this,'lt-code-${i}')">💻 Code</button>
+      <button class="tab"        onclick="switchTab(this,'lt-ex-${i}')">✏️ Exercices</button>
+    </div>
+    <div class="tab-pane active" id="lt-theory-${i}">`;
+  L.theory.forEach(b => {
+    h += `<div class="cb"><div class="cb-lbl">${b.lbl}</div>`;
+    if (b.txt)  h += `<p>${b.txt}</p>`;
+    if (b.list) h += `<ul>${b.list.map(x => `<li>${x}</li>`).join('')}</ul>`;
+    h += `</div>`;
+  });
+  h += `</div>
+    <div class="tab-pane" id="lt-code-${i}">
+      <div class="code-wrap">
+        <div class="code-hd">
+          <div class="dots"><div class="dot dr"></div><div class="dot dy"></div><div class="dot dg"></div></div>
+          <span>script.php — PHP 8.3</span>
+          <button onclick="copyCode(this)" style="background:rgba(139,92,246,.1);border:1px solid rgba(139,92,246,.3);color:var(--accent);padding:3px 10px;border-radius:6px;cursor:pointer;font-size:.72rem;font-family:'Fira Code',monospace">📋 Copier</button>
+        </div>
+        <pre id="codeBlock-${i}">${L.code}</pre>
+      </div>
+    </div>
+    <div class="tab-pane" id="lt-ex-${i}">`;
+  L.exercises.forEach((ex, ei) => { h += buildEx(ex, i, ei); });
+  h += `<div style="margin-top:1.5rem;display:flex;justify-content:space-between;align-items:center">
+    <button class="btn btn-g" onclick="completeLesson(${i})">✅ Marquer comme terminé (+50 XP)</button>
+    ${i < lessons.length - 1 ? `<button class="btn btn-v" onclick="openLesson(${i+1})">Module suivant →</button>` : ''}
+  </div>`;
+  h += `</div>`;
+  document.getElementById('lessonBody').innerHTML = h;
+}
+
+function buildEx(ex, li, ei) {
+  const uid = `e${li}_${ei}`;
+  if (ex.type === 'qcm') return `
+    <div class="ex-card" id="card_${uid}">
+      <div class="ex-hd"><span class="ex-num">Q${ei+1}</span><span class="ex-title">${ex.t}</span><span class="ml-a" style="font-size:.75rem;color:var(--yellow)">+${ex.xp} XP</span></div>
+      <div class="ex-desc">${ex.q}</div>
+      <div class="qcm-grid">${ex.opts.map((o,oi) => `<button class="qcm-btn" onclick="checkQ(this,${oi},${ex.a},'${uid}',${ex.xp})"><span style="color:var(--muted);margin-right:6px">${String.fromCharCode(65+oi)}.</span>${o}</button>`).join('')}</div>
+      <div class="fb" id="fb_${uid}"></div>
+    </div>`;
+  return `
+    <div class="ex-card" id="card_${uid}">
+      <div class="ex-hd"><span class="ex-num">Q${ei+1}</span><span class="ex-title">${ex.t}</span><span class="ml-a" style="font-size:.75rem;color:var(--yellow)">+${ex.xp} XP</span></div>
+      <div class="ex-desc">${ex.q}</div>
+      <div class="fill-row">
+        <input class="fill-in" id="inp_${uid}" placeholder="${ex.ph}" onkeydown="if(event.key==='Enter')checkF('${uid}','${ex.ans}',${ex.xp})">
+        <button class="btn btn-v" onclick="checkF('${uid}','${ex.ans}',${ex.xp})">Vérifier</button>
+      </div>
+      <div class="fb" id="fb_${uid}"></div>
+    </div>`;
+}
+
+// ══════════════════════════ CHECK ══════════════════════════
+function checkQ(btn, chosen, correct, uid, xpv) {
+  const card = document.getElementById('card_' + uid);
+  card.querySelectorAll('.qcm-btn').forEach((b, i) => {
+    b.disabled = true;
+    if (i === correct) b.classList.add('correct');
+    else if (i === chosen && chosen !== correct) b.classList.add('wrong');
+  });
+  const fb = document.getElementById('fb_' + uid);
+  if (chosen === correct) {
+    fb.className = 'fb ok show'; fb.innerHTML = `✅ Correct ! +${xpv} XP`;
+    addXP(xpv); notify('🎉', 'Bonne réponse !', `+${xpv} XP`);
+  } else {
+    fb.className = 'fb err show';
+    fb.innerHTML = `❌ Incorrect — Bonne réponse : <strong>${card.querySelectorAll('.qcm-btn')[correct].innerText.trim()}</strong>`;
+  }
+}
+function checkF(uid, ans, xpv) {
+  const v = document.getElementById('inp_' + uid).value.trim();
+  const fb = document.getElementById('fb_' + uid);
+  if (v.toLowerCase() === ans.toLowerCase()) {
+    fb.className = 'fb ok show'; fb.innerHTML = `✅ Correct ! +${xpv} XP`;
+    addXP(xpv); notify('🎉', 'Bonne réponse !', `+${xpv} XP`);
+  } else {
+    fb.className = 'fb hint show'; fb.innerHTML = `💡 Réponse attendue : <strong>${ans}</strong>`;
+  }
+}
+
+function completeLesson(i) {
+  const btn = document.getElementById('nb-l' + i);
+  if (btn && !btn.classList.contains('done')) {
+    btn.classList.add('done');
+    addXP(50); notify('🏆', 'Module terminé !', '+50 XP');
+    document.getElementById('doneCount').textContent =
+      document.querySelectorAll('.nav-btn.done').length;
+  }
+}
+
+function copyCode(btn) {
+  const lesson = document.querySelector('[id^="codeBlock-"]');
+  if (!lesson) return;
+  const text = lesson.innerText;
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = '✓ Copié !';
+    setTimeout(() => btn.textContent = '📋 Copier', 2000);
+  });
+}
+
+// ══════════════════════════ TABS ══════════════════════════
+function switchTab(btn, paneId) {
+  const bar = btn.closest('.tab-bar');
+  bar.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+  const view = document.getElementById('view-lesson');
+  view.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+  document.getElementById(paneId).classList.add('active');
+}
+function switchGame(name, btn) {
+  document.querySelectorAll('#view-games .tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('#view-games .tab-pane').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('game-' + name).classList.add('active');
+}
+
+// ══════════════════════════ XP ══════════════════════════
+function addXP(n) { xp += n; renderHUD(); }
+function renderHUD() {
+  const lvl = Math.floor(xp / 300) + 1;
+  const pct = (xp % 300) / 300 * 100;
+  document.getElementById('xpTxt').textContent    = xp + ' XP';
+  document.getElementById('lvlBadge').textContent = 'LVL ' + lvl;
+  document.getElementById('progFill').style.width = pct + '%';
+  document.getElementById('totalXpTxt').textContent = xp;
+}
+
+// ══════════════════════════ NOTIF ══════════════════════════
+function notify(ic, t, m) {
+  document.getElementById('notifIc').textContent = ic;
+  document.getElementById('notifT').textContent  = t;
+  document.getElementById('notifM').textContent  = m;
+  const n = document.getElementById('notif');
+  n.classList.add('show');
+  setTimeout(() => n.classList.remove('show'), 3000);
+}
+
+// ══════════════════════════ QUIZ CHRONO ══════════════════════════
+let qs = { cur: 0, score: 0, timer: null, answered: false, q: [] };
+
+function startQuiz() {
+  qs.q = [...quiz].sort(() => Math.random() - .5);
+  qs.cur = 0; qs.score = 0;
+  renderQ();
+}
+function renderQ() {
+  const q = qs.q[qs.cur]; let tl = 15;
+  document.getElementById('quizWrap').innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem">
+      <span style="font-size:.75rem;color:var(--muted)">Q${qs.cur+1}/${qs.q.length}</span>
+      <div class="timer-box" id="qtimer">15</div>
+    </div>
+    <div style="font-size:.95rem;font-weight:700;margin-bottom:1.5rem;line-height:1.5">${q.q}</div>
+    <div class="qcm-grid" id="qopts">${q.o.map((o,i)=>`<button class="qcm-btn" onclick="ansQ(${i},${q.a})">${o}</button>`).join('')}</div>
+    <div class="fb" id="qfb"></div>`;
+  document.getElementById('quizScore').textContent = qs.score;
+  qs.answered = false;
+  if (qs.timer) clearInterval(qs.timer);
+  qs.timer = setInterval(() => {
+    tl--;
+    const el = document.getElementById('qtimer');
+    if (el) { el.textContent = tl; if (tl <= 5) el.classList.add('hot'); }
+    if (tl <= 0) { clearInterval(qs.timer); if (!qs.answered) qTimeout(); }
+  }, 1000);
+}
+function ansQ(ch, correct) {
+  if (qs.answered) return; qs.answered = true; clearInterval(qs.timer);
+  document.querySelectorAll('#qopts .qcm-btn').forEach((b,i) => {
+    b.disabled = true;
+    if (i === correct) b.classList.add('correct');
+    else if (i === ch) b.classList.add('wrong');
+  });
+  const fb = document.getElementById('qfb');
+  if (ch === correct) { qs.score += 10; fb.className='fb ok show'; fb.innerHTML='✅ +10 pts'; addXP(10); }
+  else { fb.className='fb err show'; fb.innerHTML=`❌ Bonne réponse : <strong>${qs.q[qs.cur].o[correct]}</strong>`; }
+  setTimeout(() => { qs.cur++; qs.cur < qs.q.length ? renderQ() : endQuiz(); }, 1500);
+}
+function qTimeout() {
+  qs.answered = true;
+  const fb = document.getElementById('qfb');
+  fb.className='fb err show'; fb.innerHTML='⏰ Temps écoulé !';
+  const opts = document.querySelectorAll('#qopts .qcm-btn');
+  if (opts[qs.q[qs.cur].a]) opts[qs.q[qs.cur].a].classList.add('correct');
+  setTimeout(() => { qs.cur++; qs.cur < qs.q.length ? renderQ() : endQuiz(); }, 1500);
+}
+function endQuiz() {
+  if (qs.timer) clearInterval(qs.timer);
+  const pct = Math.round(qs.score / (qs.q.length * 10) * 100);
+  const msg = pct >= 80 ? '🏆 Expert PHP !' : pct >= 60 ? '👍 Bien joué !' : '📚 Continuez !';
+  document.getElementById('quizWrap').innerHTML = `
+    <div class="game-t">Quiz terminé !</div>
+    <div class="big-num">${qs.score}/${qs.q.length*10}</div>
+    <div class="big-lbl">${pct}% — ${msg}</div>
+    <button class="btn btn-v mt1" onclick="startQuiz()">Rejouer</button>`;
+  addXP(qs.score); notify('🏆', 'Quiz terminé !', `${qs.score} pts`);
+}
+
+// ══════════════════════════ GUESS GAME ══════════════════════════
+let guessTarget, guessTries;
+function startGuess() {
+  guessTarget = Math.floor(Math.random() * 100) + 1;
+  guessTries = 0;
+  document.getElementById('guessWrap').innerHTML = `
+    <p style="color:var(--muted);font-size:.85rem;margin-bottom:1rem">PHP : <span style="font-family:'Fira Code',monospace;color:var(--accent)">$n = rand(1, 100);</span> — Trouvez-le !</p>
+    <input class="guess-input" id="guessInp" type="number" min="1" max="100" placeholder="?" onkeydown="if(event.key==='Enter')checkGuess()">
+    <div class="guess-hint" id="guessHint"></div>
+    <div class="mt1"><button class="btn btn-v" onclick="checkGuess()">Proposer</button></div>
+    <p style="font-size:.75rem;color:var(--muted);margin-top:.75rem" id="guessTries">0 essai(s)</p>`;
+}
+function checkGuess() {
+  const v = parseInt(document.getElementById('guessInp').value);
+  if (!v || v < 1 || v > 100) return;
+  guessTries++;
+  document.getElementById('guessTries').textContent = guessTries + ' essai(s)';
+  const h = document.getElementById('guessHint');
+  if (v === guessTarget) {
+    h.innerHTML = `<span style="color:var(--green)">🎉 Bravo ! C'était ${guessTarget} en ${guessTries} coups !</span>`;
+    addXP(Math.max(10, 100 - guessTries * 8));
+    notify('🔢', 'Trouvé !', `+${Math.max(10, 100 - guessTries*8)} XP`);
+    document.getElementById('guessInp').disabled = true;
+  } else if (v < guessTarget) {
+    h.innerHTML = `<span style="color:var(--accent2)">📈 Plus grand ! <code style="font-size:.8rem">if ($n > ${v})</code></span>`;
+  } else {
+    h.innerHTML = `<span style="color:var(--blue)">📉 Plus petit ! <code style="font-size:.8rem">if ($n < ${v})</code></span>`;
+  }
+}
+
+// ══════════════════════════ MEMORY ══════════════════════════
+let mem = { flipped: [], matched: 0, moves: 0, cards: [] };
+function initMemory() {
+  const cards = [];
+  memPairs.forEach(([kw, def], i) => {
+    cards.push({ id: i*2,   pairId: i, text: kw,  flipped: false, matched: false });
+    cards.push({ id: i*2+1, pairId: i, text: def, flipped: false, matched: false });
+  });
+  cards.sort(() => Math.random() - .5);
+  mem = { flipped: [], matched: 0, moves: 0, cards };
+  renderMem();
+}
+function renderMem() {
+  document.getElementById('memGrid').innerHTML = mem.cards.map((c, i) =>
+    `<div class="mem-c ${c.flipped?'flip':''} ${c.matched?'match':''}" onclick="flipMem(${i})">${c.flipped||c.matched ? c.text : '?'}</div>`
+  ).join('');
+  document.getElementById('memPairs').textContent = mem.matched;
+  document.getElementById('memMoves').textContent = mem.moves;
+}
+function flipMem(i) {
+  const c = mem.cards[i];
+  if (c.flipped || c.matched || mem.flipped.length >= 2) return;
+  c.flipped = true; mem.flipped.push(i); renderMem();
+  if (mem.flipped.length === 2) {
+    mem.moves++;
+    const [a, b] = mem.flipped;
+    if (mem.cards[a].pairId === mem.cards[b].pairId) {
+      mem.cards[a].matched = mem.cards[b].matched = true;
+      mem.matched++; mem.flipped = []; renderMem();
+      if (mem.matched === memPairs.length)
+        setTimeout(() => { addXP(120); notify('🧩', 'Mémoire complète !', '+120 XP'); }, 300);
+    } else {
+      setTimeout(() => {
+        mem.cards[a].flipped = mem.cards[b].flipped = false;
+        mem.flipped = []; renderMem();
+      }, 850);
+    }
+  }
+}
+
+// ══════════════════════════ DRAG DROP ══════════════════════════
+let dragIdx = 0, dragAns = {}, dragging = null;
+function initDrag() { dragIdx = 0; renderDrag(0); }
+function renderDrag(i) {
+  const d = drags[i % drags.length]; dragAns = {}; dragging = null;
+  let tplHtml = d.tpl.map(part => {
+    if (typeof part === 'string' && part.startsWith('___')) {
+      const blankId = parseInt(part.replace(/___/g, ''));
+      return `<span class="drop-z" id="dz_${blankId}" data-b="${blankId}"
+        ondragover="event.preventDefault();this.classList.add('over')"
+        ondragleave="this.classList.remove('over')"
+        ondrop="doDrop(event,${blankId})">[  ?  ]</span>`;
+    }
+    return part;
+  }).join('');
+  const chipsHtml = d.chips.map(c =>
+    `<div class="chip" draggable="true" data-v="${c}"
+       ondragstart="dragging='${c.replace(/'/g,"\\'").replace(/"/g,'\\"')}';this.classList.add('dragging')"
+       ondragend="this.classList.remove('dragging')">${c}</div>`
+  ).join('');
+  document.getElementById('dragBody').innerHTML = `
+    <div style="font-size:.9rem;font-weight:700;color:var(--accent);margin-bottom:1.25rem">${d.title}</div>
+    <div class="drag-wrap">
+      <div>
+        <div style="font-size:.65rem;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:8px">Mots disponibles</div>
+        <div class="chip-pool" id="cpool">${chipsHtml}</div>
+      </div>
+      <div>
+        <div style="font-size:.65rem;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:8px">Complétez le code PHP</div>
+        <div class="code-wrap"><pre style="line-height:2.2">${tplHtml}</pre></div>
+      </div>
+    </div>
+    <div class="flex gap1 mt1 wrap center">
+      <button class="btn btn-v" onclick="checkDrag()">Vérifier ✓</button>
+      <button class="btn btn-o" onclick="renderDrag(${i+1})">Suivant →</button>
+    </div>
+    <div class="fb" id="dragFb"></div>`;
+}
+function doDrop(e, blankId) {
+  e.preventDefault();
+  const z = document.getElementById('dz_' + blankId);
+  z.classList.remove('over');
+  if (!dragging) return;
+  z.textContent = dragging; z.classList.add('filled'); dragAns[blankId] = dragging;
+}
+function checkDrag() {
+  const d = drags[dragIdx % drags.length];
+  const fb = document.getElementById('dragFb');
+  let ok = true;
+  d.blanks.forEach(b => {
+    const z = document.getElementById('dz_' + b.id);
+    if (!z) return;
+    if (dragAns[b.id] === b.ans) { z.className = 'drop-z ok'; }
+    else { z.className = 'drop-z bad'; ok = false; }
+  });
+  if (ok) {
+    fb.className = 'fb ok show'; fb.innerHTML = '✅ Parfait ! Code PHP correct. +90 XP';
+    addXP(90); notify('🔧', 'Code assemblé !', '+90 XP'); dragIdx++;
+  } else {
+    fb.className = 'fb err show'; fb.innerHTML = '❌ Incorrect, réessayez.';
+  }
+}
+
+// ══════════════════════════ PROGRESS ══════════════════════════
+const skills = [
+  { n: "Installation & Env.", c: "#8b5cf6" },
+  { n: "Variables & Types",  c: "#10b981" },
+  { n: "Tableaux (Arrays)",  c: "#f59e0b" },
+  { n: "Conditions",         c: "#60a5fa" },
+  { n: "Boucles",            c: "#ec4899" },
+  { n: "Fonctions",          c: "#8b5cf6" },
+  { n: "Formulaires Web",    c: "#10b981" },
+  { n: "MySQL & PDO",        c: "#f59e0b" },
+  { n: "POO PHP 8",          c: "#60a5fa" },
+  { n: "Sessions & Auth",    c: "#ec4899" },
+  { n: "Sécurité OWASP",     c: "#8b5cf6" },
+  { n: "Projet MVC",         c: "#10b981" },
+];
+const fakeLB = [
+  { n: "Vous",          s: 0 },
+  { n: "PhpMaster_42", s: 1450 },
+  { n: "AliceDev_FR",  s: 980 },
+  { n: "BobSQL",       s: 720 },
+  { n: "ClaraMVC",     s: 530 },
+];
+function renderProgress() {
+  fakeLB[0].s = xp;
+  const sorted = [...fakeLB].sort((a, b) => b.s - a.s);
+  document.getElementById('skillBars').innerHTML = skills.map(s => {
+    const done = document.querySelectorAll('.nav-btn.done').length;
+    const base = Math.min(100, Math.floor(xp / 20));
+    const p = Math.min(100, base + Math.floor(Math.random() * 15));
+    return `<div class="sk-row">
+      <div class="sk-name">${s.n}</div>
+      <div class="sk-bar"><div class="sk-fill" style="width:${p}%;background:${s.c}"></div></div>
+      <div class="sk-pct">${p}%</div>
+    </div>`;
+  }).join('');
+  document.getElementById('leaderboard').innerHTML = sorted.map((r, i) =>
+    `<div class="lb-row">
+      <div class="lb-rank">${['🥇','🥈','🥉','#4','#5'][i]}</div>
+      <div class="lb-name" style="${r.n==='Vous'?'color:var(--accent);font-weight:700':''}">${r.n}</div>
+      <div class="lb-xp">${r.s} XP</div>
+    </div>`
+  ).join('');
+}
+
+// ══════════════════════════ INIT ══════════════════════════
+initMemory();
+</script>
+</body>
+</html>
